@@ -11,6 +11,7 @@ import glob
 import shutil
 import threading
 import queue
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -557,16 +558,39 @@ class App:
             self.log(f"Merging {len(files)} file(s) into {output_file.name}…")
             self.set_progress(25)
             if output_format == 'MP4':
-                # Stream-copying concatenated MP4s can preserve duplicate or
-                # backward timestamps. Some players then freeze, seek badly,
-                # or refuse to play the result even when FFmpeg exits 0.
-                self.log("Normalizing MP4 timestamps and re-encoding for reliable playback…")
-                command = [ffmpeg_exe, '-y', '-fflags', '+genpts',
-                           '-f', 'concat', '-safe', '0', '-i', str(concat_file),
-                           '-avoid_negative_ts', 'make_zero', '-c:v', 'libx264',
-                           '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
-                           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
-                           str(output_file)]
+                # Reset every segment independently before concatenating. The
+                # concat demuxer can carry a source file's broken time base
+                # into the next file, causing a normal 25-fps video to play at
+                # a fraction of its intended speed.
+                self.log("Normalizing each MP4 segment and preserving its timing…")
+                target_width, target_height = self._video_dimensions(
+                    files[0], ffmpeg_exe) or (1280, 720)
+                filter_parts = []
+                concat_inputs = []
+                for index, path in enumerate(files):
+                    filter_parts.extend([
+                        f'[{index}:v:0]setpts=PTS-STARTPTS,'
+                        f'scale={target_width}:{target_height}:force_original_aspect_ratio=decrease,'
+                        f'pad={target_width}:{target_height}:(ow-iw)/2:(oh-ih)/2,'
+                        f'fps=30,setsar=1[v{index}]',
+                        f'[{index}:a:0]asetpts=PTS-STARTPTS,'
+                        f'aformat=sample_rates=48000:channel_layouts=stereo[a{index}]',
+                    ])
+                    concat_inputs.extend([f'[v{index}]', f'[a{index}]'])
+                filter_parts.append(
+                    ''.join(concat_inputs) +
+                    f'concat=n={len(files)}:v=1:a=1[outv][outa]')
+                command = [ffmpeg_exe, '-y']
+                for path in files:
+                    command.extend(['-i', str(path)])
+                command.extend([
+                    '-filter_complex', ';'.join(filter_parts),
+                    '-map', '[outv]', '-map', '[outa]',
+                    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+                    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+                    '-fps_mode', 'vfr', '-movflags', '+faststart',
+                    str(output_file),
+                ])
             else:
                 command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
                            '-i', str(concat_file), '-c', 'copy', str(output_file)]
@@ -594,6 +618,23 @@ class App:
             except OSError:
                 pass
             self.msg_queue.put(('done', None))
+
+    @staticmethod
+    def _video_dimensions(path: Path, ffmpeg_exe):
+        """Read the encoded canvas size without requiring a separate ffprobe binary."""
+        try:
+            result = subprocess.run(
+                [ffmpeg_exe, '-hide_banner', '-i', str(path)],
+                capture_output=True, text=True,
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            video_part = result.stderr.split('Video:', 1)[1]
+            match = re.search(r'(\d{2,5})x(\d{2,5})', video_part)
+            if match:
+                width, height = (int(value) for value in match.groups())
+                return width - width % 2, height - height % 2
+        except (IndexError, OSError, ValueError):
+            pass
+        return None
 
     def log(self, msg):
         self.msg_queue.put(('log', msg))

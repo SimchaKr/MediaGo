@@ -1,0 +1,29 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# PyInstaller output
+build/
+build_*/
+dist/
+dist_*/
+*.spec.bak
+
+# Local media/tool bundles and generated downloads
+ffmpeg-*/
+downloads/
+*.mp3
+*.mp4
+*.mkv
+*.webm
+*.wav
+
+# Local machine/editor files
+.vscode/
+.idea/
+*.log
+Thumbs.db
+Desktop.ini

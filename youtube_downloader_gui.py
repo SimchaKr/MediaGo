@@ -586,7 +586,7 @@ class App:
                 command.extend([
                     '-filter_complex', ';'.join(filter_parts),
                     '-map', '[outv]', '-map', '[outa]',
-                    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
                     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
                     '-fps_mode', 'vfr', '-movflags', '+faststart',
                     str(output_file),

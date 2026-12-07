@@ -137,11 +137,14 @@ class App:
 
         self.download_tab = ttk.Frame(self.notebook, padding=10)
         self.convert_tab = ttk.Frame(self.notebook, padding=10)
+        self.merge_tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(self.download_tab, text="  Download  ")
         self.notebook.add(self.convert_tab, text="  Convert  ")
+        self.notebook.add(self.merge_tab, text="  Merge  ")
 
         self._build_download_tab(self.download_tab)
         self._build_convert_tab(self.convert_tab)
+        self._build_merge_tab(self.merge_tab)
         self.notebook.bind('<<NotebookTabChanged>>', self._on_tab_changed)
 
         # Shared options
@@ -284,6 +287,49 @@ class App:
         frm.columnconfigure(1, weight=1)
         frm.columnconfigure(2, weight=1)
 
+    def _build_merge_tab(self, frm):
+        pad = {'padx': 8, 'pady': 4}
+        self.merge_files = []
+
+        ttk.Label(frm, text="Files to merge:").grid(row=0, column=0, sticky='nw', **pad)
+        list_frame = ttk.Frame(frm)
+        list_frame.grid(row=0, column=1, columnspan=3, sticky='nsew', **pad)
+        self.merge_list = tk.Listbox(list_frame, height=9, selectmode=tk.EXTENDED,
+                                     exportselection=False)
+        self.merge_list.pack(side='left', fill='both', expand=True)
+        merge_scroll = ttk.Scrollbar(list_frame, command=self.merge_list.yview)
+        merge_scroll.pack(side='right', fill='y')
+        self.merge_list.config(yscrollcommand=merge_scroll.set)
+
+        file_buttons = ttk.Frame(frm)
+        file_buttons.grid(row=1, column=1, columnspan=3, sticky='w', **pad)
+        ttk.Button(file_buttons, text="Add files…", command=self._add_merge_files_dialog).pack(side='left')
+        ttk.Button(file_buttons, text="Add folder…", command=self._add_merge_folder_dialog).pack(side='left', padx=4)
+        ttk.Button(file_buttons, text="Remove selected", command=self._remove_merge_selected).pack(side='left')
+        ttk.Button(file_buttons, text="Clear", command=self._clear_merge_files).pack(side='left', padx=4)
+
+        ttk.Label(frm, text="Output folder:").grid(row=2, column=0, sticky='w', **pad)
+        self.merge_outdir_var = tk.StringVar(value=os.path.join(os.path.expanduser('~'), 'Downloads'))
+        ttk.Entry(frm, textvariable=self.merge_outdir_var).grid(row=2, column=1, columnspan=2, sticky='we', **pad)
+        ttk.Button(frm, text="Browse…", command=self._browse_merge_outdir).grid(
+            row=2, column=3, sticky='e', **pad)
+
+        ttk.Label(frm, text="Merged file name:").grid(row=3, column=0, sticky='w', **pad)
+        self.merge_name_var = tk.StringVar(value='merged')
+        ttk.Entry(frm, textvariable=self.merge_name_var).grid(row=3, column=1, sticky='we', **pad)
+        ttk.Label(frm, text="Format:").grid(row=3, column=2, sticky='e', **pad)
+        self.merge_format_var = tk.StringVar(value='Auto')
+        ttk.Combobox(frm, textvariable=self.merge_format_var, width=10,
+                     state='readonly', values=['Auto', 'MP3', 'MP4']).grid(
+            row=3, column=3, sticky='w', **pad)
+
+        self.merge_btn = ttk.Button(frm, text="Merge files", command=self._start_merge)
+        self.merge_btn.grid(row=4, column=3, sticky='e', **pad)
+
+        frm.columnconfigure(1, weight=1)
+        frm.columnconfigure(2, weight=1)
+        frm.rowconfigure(0, weight=1)
+
     # ---------------------- helpers ----------------------
     def _add_context_menu(self, widget):
         """Give an Entry a right-click Cut/Copy/Paste/Select-All menu.
@@ -399,6 +445,131 @@ class App:
         if folder:
             self.conv_outdir_var.set(folder)
 
+    def _add_merge_paths(self, paths):
+        """Add supported media paths while preserving the user's order."""
+        existing = {str(Path(path).resolve()).lower() for path in self.merge_files}
+        for path in paths:
+            candidate = Path(path)
+            if not candidate.is_file() or candidate.suffix.lower() not in CONVERTIBLE_INPUTS:
+                continue
+            key = str(candidate.resolve()).lower()
+            if key not in existing:
+                self.merge_files.append(str(candidate.resolve()))
+                existing.add(key)
+        self.merge_list.delete(0, tk.END)
+        for path in self.merge_files:
+            self.merge_list.insert(tk.END, path)
+
+    def _add_merge_files_dialog(self):
+        paths = filedialog.askopenfilenames(
+            title="Select media files to merge",
+            filetypes=[("Media files", "*.mp4 *.mkv *.webm *.avi *.mov *.flv *.m4v "
+                                      "*.wma *.wav *.m4a *.aac *.flac *.ogg *.opus *.mp3"),
+                       ("All files", "*.*")])
+        if paths:
+            self._add_merge_paths(paths)
+
+    def _add_merge_folder_dialog(self):
+        folder = filedialog.askdirectory(title="Select a folder of media files")
+        if not folder:
+            return
+        folder_path = Path(folder)
+        if self.merge_name_var.get().strip() in ('', 'merged'):
+            self.merge_name_var.set(f'{folder_path.name}_merged')
+        self._add_merge_paths(sorted(
+            (str(path) for path in folder_path.iterdir()
+             if path.is_file() and path.suffix.lower() in CONVERTIBLE_INPUTS),
+            key=lambda path: Path(path).name.lower()))
+
+    def _remove_merge_selected(self):
+        for index in reversed(self.merge_list.curselection()):
+            del self.merge_files[index]
+        self.merge_list.delete(0, tk.END)
+        for path in self.merge_files:
+            self.merge_list.insert(tk.END, path)
+
+    def _clear_merge_files(self):
+        self.merge_files.clear()
+        self.merge_list.delete(0, tk.END)
+
+    def _browse_merge_outdir(self):
+        folder = filedialog.askdirectory(initialdir=self.merge_outdir_var.get() or '.')
+        if folder:
+            self.merge_outdir_var.set(folder)
+
+    def _start_merge(self):
+        if self.busy:
+            return
+        if not HAS_FFMPEG:
+            messagebox.showerror("Missing FFmpeg", "FFmpeg was not found. Place an ffmpeg-* folder next to this app or install FFmpeg on your PATH.")
+            return
+        files = [Path(path) for path in self.merge_files if Path(path).is_file()]
+        if len(files) < 2:
+            messagebox.showwarning("Not enough files", "Select at least two media files to merge.")
+            return
+
+        requested_format = self.merge_format_var.get().upper()
+        has_video = any(path.suffix.lower() in {
+            '.mp4', '.mkv', '.webm', '.avi', '.mov', '.flv', '.m4v'
+        } for path in files)
+        output_format = ('MP4' if has_video else 'MP3') if requested_format == 'AUTO' else requested_format
+        output_dir = Path(self.merge_outdir_var.get().strip() or os.path.expanduser('~/Downloads'))
+        output_dir.mkdir(parents=True, exist_ok=True)
+        name = self.merge_name_var.get().strip() or 'merged'
+        if Path(name).suffix.lower() != f'.{output_format.lower()}':
+            name = f'{name}.{output_format.lower()}'
+        output_file = output_dir / Path(name).name
+
+        self._set_busy(True)
+        self.merge_btn.config(text="Merging…")
+        self.progress['value'] = 0
+        threading.Thread(target=self._run_merge,
+                         args=(files, output_file, output_format), daemon=True).start()
+
+    def _run_merge(self, files, output_file: Path, output_format):
+        self._reveal_dir = str(output_file.parent)
+        self._reveal_file = None
+        concat_file = output_file.parent / f'.{output_file.stem}_concat.txt'
+        try:
+            concat_file.write_text(
+                ''.join(
+                    f"file '{path.resolve().as_posix().replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'\n"
+                    for path in files if path.resolve() != output_file.resolve()),
+                encoding='utf-8')
+            ffmpeg_exe = FFMPEG_PATH or 'ffmpeg'
+            command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
+                       '-i', str(concat_file), '-c', 'copy', str(output_file)]
+            self.log(f"Merging {len(files)} file(s) into {output_file.name}…")
+            self.set_progress(25)
+            result = subprocess.run(command, capture_output=True, text=True,
+                                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            if result.returncode != 0:
+                self.log("Streams differ; retrying with re-encoding…")
+                if output_format == 'MP4':
+                    command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
+                               '-i', str(concat_file), '-c:v', 'libx264',
+                               '-c:a', 'aac', str(output_file)]
+                else:
+                    command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
+                               '-i', str(concat_file), '-c:a', 'libmp3lame',
+                               '-b:a', '192k', str(output_file)]
+                result = subprocess.run(command, capture_output=True, text=True,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            if result.returncode != 0:
+                detail = result.stderr.strip().splitlines()
+                raise RuntimeError(detail[-1] if detail else 'FFmpeg failed')
+            self.set_progress(100)
+            self._reveal_file = str(output_file)
+            self.log(f"Merge complete: {output_file}")
+        except Exception as error:
+            self.log(f"ERROR: Merge failed: {error}")
+        finally:
+            try:
+                concat_file.unlink()
+            except OSError:
+                pass
+            self.msg_queue.put(('done', None))
+
     def log(self, msg):
         self.msg_queue.put(('log', msg))
 
@@ -420,6 +591,7 @@ class App:
         state = 'disabled' if busy else 'normal'
         self.download_btn.config(state=state)
         self.convert_btn.config(state=state)
+        self.merge_btn.config(state=state)
         self.pause_btn.config(state='normal' if busy else 'disabled')
         self.stop_btn.config(state='normal' if busy else 'disabled')
         if not busy:
@@ -440,6 +612,7 @@ class App:
                     self._set_busy(False)
                     self.download_btn.config(text="Download")
                     self.convert_btn.config(text="Convert")
+                    self.merge_btn.config(text="Merge files")
                     if self.open_when_done_var.get():
                         self._reveal_location()
         except queue.Empty:

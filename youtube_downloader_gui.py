@@ -83,6 +83,21 @@ CONVERTIBLE_INPUTS = {
 }
 # Output audio formats offered in the dropdown.
 OUTPUT_FORMATS = ['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'wma']
+VIDEO_QUALITIES = {
+    'Best available': None,
+    '2160p (4K)': 2160,
+    '1440p': 1440,
+    '1080p': 1080,
+    '720p': 720,
+    '480p': 480,
+    '360p': 360,
+    '240p': 240,
+    '144p': 144,
+}
+
+
+class DownloadStopped(Exception):
+    """Raised by the progress hook when the user presses Stop."""
 
 
 class App:
@@ -94,6 +109,8 @@ class App:
 
         self.msg_queue = queue.Queue()
         self.busy = False
+        self.pause_requested = threading.Event()
+        self.stop_requested = threading.Event()
         # Set by worker threads to tell the main thread what to reveal when done.
         self._reveal_dir = None
         self._reveal_file = None
@@ -175,23 +192,39 @@ class App:
             values=['128', '192', '256', '320'])
         self.quality_box.grid(row=2, column=3, sticky='w', **pad)
 
+        ttk.Label(frm, text="Video quality:").grid(row=3, column=0, sticky='w', **pad)
+        self.video_quality_var = tk.StringVar(value='Best available')
+        self.video_quality_box = ttk.Combobox(
+            frm, textvariable=self.video_quality_var, width=16, state='readonly',
+            values=list(VIDEO_QUALITIES))
+        self.video_quality_box.grid(row=3, column=1, sticky='w', **pad)
+
         self.keep_video_var = tk.BooleanVar(value=False)
         self.keep_chk = ttk.Checkbutton(
             frm, text="Keep video file after extracting audio",
             variable=self.keep_video_var, state='disabled')
-        self.keep_chk.grid(row=3, column=0, columnspan=3, sticky='w', **pad)
+        self.keep_chk.grid(row=3, column=2, columnspan=2, sticky='w', **pad)
 
         self.playlist_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frm, text="Download playlist",
+        self.playlist_section = ttk.LabelFrame(frm, text="Playlist settings", padding=6)
+        self.playlist_section.grid(row=4, column=0, columnspan=4, sticky='ew', padx=8, pady=6)
+        ttk.Checkbutton(self.playlist_section, text="This URL is a playlist",
                         variable=self.playlist_var,
                         command=self._toggle_playlist_options).grid(
-            row=4, column=0, columnspan=2, sticky='w', **pad)
+            row=0, column=0, sticky='w', padx=4, pady=2)
 
-        self.squash_var = tk.BooleanVar(value=False)
-        self.squash_chk = ttk.Checkbutton(
-            frm, text="Merge playlist into one MP3/MP4",
-            variable=self.squash_var, state='disabled')
-        self.squash_chk.grid(row=4, column=2, columnspan=2, sticky='w', **pad)
+        self.playlist_options = ttk.Frame(self.playlist_section)
+        self.playlist_options.grid(row=1, column=0, sticky='w', padx=18, pady=2)
+        self.merge_playlist_var = tk.BooleanVar(value=False)
+        self.delete_playlist_files_var = tk.BooleanVar(value=False)
+        self.playlist_folder_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(self.playlist_options, text="Merge files into one MP3/MP4",
+                        variable=self.merge_playlist_var).grid(row=0, column=0, sticky='w')
+        ttk.Checkbutton(self.playlist_options, text="Delete individual files after merging",
+                        variable=self.delete_playlist_files_var).grid(row=1, column=0, sticky='w')
+        ttk.Checkbutton(self.playlist_options, text="Create a folder named after the playlist",
+                        variable=self.playlist_folder_var).grid(row=2, column=0, sticky='w')
+        self.playlist_options.grid_remove()
 
         ttk.Label(frm, text="Cookies from browser:").grid(row=5, column=0, sticky='w', **pad)
         self.cookies_var = tk.StringVar(value='(none)')
@@ -201,6 +234,13 @@ class App:
 
         self.download_btn = ttk.Button(frm, text="Download", command=self._start_download)
         self.download_btn.grid(row=5, column=3, sticky='e', **pad)
+
+        self.pause_btn = ttk.Button(frm, text="⏸ Pause", command=self._toggle_pause,
+                                    state='disabled')
+        self.pause_btn.grid(row=6, column=1, sticky='w', **pad)
+        self.stop_btn = ttk.Button(frm, text="⏹ Stop", command=self._stop_download,
+                                   state='disabled')
+        self.stop_btn.grid(row=6, column=2, sticky='w', **pad)
 
         frm.columnconfigure(1, weight=1)
         frm.columnconfigure(2, weight=1)
@@ -309,13 +349,31 @@ class App:
         state = 'readonly' if self.audio_var.get() else 'disabled'
         self.quality_box.config(state=state)
         self.keep_chk.config(state='normal' if self.audio_var.get() else 'disabled')
-        self._toggle_playlist_options()
+        self.video_quality_box.config(state='disabled' if self.audio_var.get() else 'readonly')
 
     def _toggle_playlist_options(self):
-        enabled = self.playlist_var.get()
-        self.squash_chk.config(state='normal' if enabled else 'disabled')
-        if not enabled:
-            self.squash_var.set(False)
+        if self.playlist_var.get():
+            self.playlist_options.grid()
+        else:
+            self.playlist_options.grid_remove()
+
+    def _toggle_pause(self):
+        if not self.busy:
+            return
+        if self.pause_requested.is_set():
+            self.pause_requested.clear()
+            self.pause_btn.config(text="⏸ Pause")
+            self.log("Resuming…")
+        else:
+            self.pause_requested.set()
+            self.pause_btn.config(text="▶ Resume")
+            self.log("Paused. Press Resume to continue.")
+
+    def _stop_download(self):
+        if self.busy:
+            self.stop_requested.set()
+            self.pause_requested.clear()
+            self.log("Stopping after the current operation…")
 
     def _browse_download_out(self):
         folder = filedialog.askdirectory(initialdir=self.output_var.get())
@@ -362,6 +420,10 @@ class App:
         state = 'disabled' if busy else 'normal'
         self.download_btn.config(state=state)
         self.convert_btn.config(state=state)
+        self.pause_btn.config(state='normal' if busy else 'disabled')
+        self.stop_btn.config(state='normal' if busy else 'disabled')
+        if not busy:
+            self.pause_btn.config(text="⏸ Pause")
 
     def _drain_queue(self):
         try:
@@ -398,6 +460,8 @@ class App:
             return
 
         self._set_busy(True)
+        self.pause_requested.clear()
+        self.stop_requested.clear()
         self.download_btn.config(text="Downloading…")
         self.progress['value'] = 0
 
@@ -406,14 +470,23 @@ class App:
             'audio_only': self.audio_var.get(),
             'output_path': self.output_var.get(),
             'audio_quality': self.quality_var.get(),
+            'video_quality': VIDEO_QUALITIES[self.video_quality_var.get()],
             'keep_video': self.keep_video_var.get(),
             'playlist': self.playlist_var.get(),
-            'squash': self.squash_var.get(),
+            'merge_playlist': self.merge_playlist_var.get(),
+            'delete_playlist_files': self.delete_playlist_files_var.get(),
+            'playlist_folder': self.playlist_folder_var.get(),
             'cookies': None if self.cookies_var.get() == '(none)' else self.cookies_var.get(),
         }
         threading.Thread(target=self._run_download, kwargs=params, daemon=True).start()
 
     def _progress_hook(self, d):
+        if self.stop_requested.is_set():
+            raise DownloadStopped()
+        while self.pause_requested.is_set() and not self.stop_requested.is_set():
+            time.sleep(0.25)
+        if self.stop_requested.is_set():
+            raise DownloadStopped()
         if d['status'] == 'downloading':
             total = d.get('total_bytes') or d.get('total_bytes_estimate')
             if total:
@@ -427,7 +500,8 @@ class App:
             self.log("Download finished, processing…")
 
     def _run_download(self, url, audio_only, output_path, audio_quality,
-                      keep_video, playlist, squash, cookies):
+                      video_quality, keep_video, playlist, merge_playlist,
+                      delete_playlist_files, playlist_folder, cookies):
         self._reveal_dir = None
         self._reveal_file = None
         start_time = time.time()
@@ -461,6 +535,15 @@ class App:
                 formats = info.get('formats', [])
             self.log(f"Playlist: {title}" if playlist else f"Title: {title}")
 
+            if playlist and playlist_folder:
+                safe_title = ''.join(
+                    ch if ch not in '<>:"/\\|?*' else '_'
+                    for ch in title).strip() or 'playlist'
+                output_path = os.path.join(output_path, safe_title)
+                os.makedirs(output_path, exist_ok=True)
+                base['outtmpl'] = os.path.join(
+                    output_path, '%(playlist_index)03d - %(title)s.%(ext)s')
+
             if audio_only:
                 audio_avail = playlist or any(
                     f.get('vcodec') == 'none' and f.get('acodec') != 'none'
@@ -476,10 +559,19 @@ class App:
                     opts['keepvideo'] = True
                 self.log(f"Extracting audio (MP3 {audio_quality}kbps)…")
             else:
+                if video_quality:
+                    format_selector = (
+                        f'bv*[height<={video_quality}]+ba/b[height<={video_quality}]'
+                        f'/bv*+ba/b')
+                else:
+                    format_selector = 'bv*+ba/b'
                 opts = {**base,
-                        'format': 'bv*+ba/b',
+                        'format': format_selector,
                         'merge_output_format': 'mp4'}
-                self.log("Downloading video (best quality)…")
+                quality_label = next(
+                    (label for label, value in VIDEO_QUALITIES.items()
+                     if value == video_quality), 'Best available')
+                self.log(f"Downloading video ({quality_label})…")
 
             try:
                 with yt_dlp.YoutubeDL(opts) as ydl:
@@ -493,10 +585,11 @@ class App:
                 with yt_dlp.YoutubeDL(fallback) as ydl:
                     ydl.download([url])
 
-            if playlist and squash:
+            if playlist and merge_playlist:
                 extension = 'mp3' if audio_only else 'mp4'
                 combined = self._combine_playlist_files(
-                    output_path, extension, title, start_time)
+                    output_path, extension, title, start_time,
+                    delete_playlist_files)
                 if combined:
                     self._reveal_file = str(combined)
 
@@ -504,6 +597,8 @@ class App:
             self._reveal_dir = os.path.abspath(output_path)
             if not self._reveal_file:
                 self._reveal_file = self._newest_file_since(output_path, start_time, audio_only)
+        except DownloadStopped:
+            self.log("Download stopped by user.")
         except Exception as e:
             error_text = str(e)
             if '403' in error_text or 'Forbidden' in error_text:
@@ -514,7 +609,8 @@ class App:
         finally:
             self.msg_queue.put(('done', None))
 
-    def _combine_playlist_files(self, output_path, extension, title, since_ts):
+    def _combine_playlist_files(self, output_path, extension, title, since_ts,
+                                delete_files=False):
         """Merge downloaded playlist files when FFmpeg can combine them."""
         tracks = sorted(
             [p for p in Path(output_path).glob(f'*.{extension}')
@@ -533,7 +629,7 @@ class App:
             concat_file.write_text(
                 ''.join(
                     f"file '{p.resolve().as_posix().replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'\n"
-                    for p in tracks), encoding='utf-8')
+                    for p in tracks if p.resolve() != final_file.resolve()), encoding='utf-8')
             ffmpeg_exe = FFMPEG_PATH or 'ffmpeg'
             command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
                        '-i', str(concat_file), '-c', 'copy', str(final_file)]
@@ -548,6 +644,13 @@ class App:
                 detail = result.stderr.strip().splitlines()
                 self.log(f"Merge skipped: {detail[-1] if detail else 'FFmpeg failed'}")
                 return None
+            if delete_files:
+                for track in tracks:
+                    if track.resolve() != final_file.resolve():
+                        try:
+                            track.unlink()
+                        except OSError as error:
+                            self.log(f"Could not delete {track.name}: {error}")
             self.log(f"Merged playlist: {final_file.name}")
             return final_file
         finally:

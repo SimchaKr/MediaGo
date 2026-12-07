@@ -104,8 +104,8 @@ class App:
     def __init__(self, root):
         self.root = root
         self.root.title("Video Downloader & Converter")
-        self.root.geometry("720x600")
-        self.root.minsize(640, 540)
+        self.root.geometry("820x700")
+        self.root.minsize(760, 620)
 
         self.msg_queue = queue.Queue()
         self.busy = False
@@ -129,8 +129,24 @@ class App:
 
     # ---------------------- UI ----------------------
     def _build_ui(self):
+        style = ttk.Style(self.root)
+        try:
+            style.theme_use('vista')
+        except tk.TclError:
+            pass
+        style.configure('AppTitle.TLabel', font=('Segoe UI', 16, 'bold'))
+        style.configure('AppSubtitle.TLabel', foreground='#666666')
+        style.configure('Section.TLabelframe', padding=8)
+        style.configure('Section.TLabelframe.Label', font=('Segoe UI', 10, 'bold'))
+        style.configure('TNotebook.Tab', padding=(14, 7), font=('Segoe UI', 10, 'bold'))
+
         container = ttk.Frame(self.root, padding=10)
         container.pack(fill='both', expand=True)
+
+        ttk.Label(container, text="Video Downloader & Converter",
+                  style='AppTitle.TLabel').pack(anchor='w')
+        ttk.Label(container, text="Download, convert, and combine your media in one place.",
+                  style='AppSubtitle.TLabel').pack(anchor='w', pady=(0, 8))
 
         self.notebook = ttk.Notebook(container)
         self.notebook.pack(fill='both', expand=True)
@@ -209,7 +225,8 @@ class App:
         self.keep_chk.grid(row=3, column=2, columnspan=2, sticky='w', **pad)
 
         self.playlist_var = tk.BooleanVar(value=False)
-        self.playlist_section = ttk.LabelFrame(frm, text="Playlist settings", padding=6)
+        self.playlist_section = ttk.LabelFrame(
+            frm, text="Playlist settings", padding=6, style='Section.TLabelframe')
         self.playlist_section.grid(row=4, column=0, columnspan=4, sticky='ew', padx=8, pady=6)
         ttk.Checkbutton(self.playlist_section, text="This URL is a playlist",
                         variable=self.playlist_var,

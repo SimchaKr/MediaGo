@@ -15,6 +15,16 @@ python -m PyInstaller --noconfirm --clean ^
   --distpath "dist" ^
   --workpath "build\downloader" ^
   "specs\MediaGo.spec"
+if errorlevel 1 exit /b 1
+
+echo Building the Chrome connector...
+python -m PyInstaller --noconfirm --clean --onefile --console ^
+  --distpath "dist\MediaGo" ^
+  --workpath "build\chrome-host" ^
+  --specpath "build" ^
+  --name MediaGoChromeHost ^
+  "src\chrome_host.py"
+if errorlevel 1 exit /b 1
 
 echo.
 if exist "dist\MediaGo\MediaGo.exe" (

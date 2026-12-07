@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "MediaGo for YouTube",
+  "version": "1.0.0",
+  "description": "Start a video or playlist download in MediaGo for Windows.",
+  "permissions": ["nativeMessaging"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube.js"]
+    }
+  ]
+}

@@ -554,19 +554,27 @@ class App:
                     for path in files if path.resolve() != output_file.resolve()),
                 encoding='utf-8')
             ffmpeg_exe = FFMPEG_PATH or 'ffmpeg'
-            command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
-                       '-i', str(concat_file), '-c', 'copy', str(output_file)]
             self.log(f"Merging {len(files)} file(s) into {output_file.name}…")
             self.set_progress(25)
+            if output_format == 'MP4':
+                # Stream-copying concatenated MP4s can preserve duplicate or
+                # backward timestamps. Some players then freeze, seek badly,
+                # or refuse to play the result even when FFmpeg exits 0.
+                self.log("Normalizing MP4 timestamps and re-encoding for reliable playback…")
+                command = [ffmpeg_exe, '-y', '-fflags', '+genpts',
+                           '-f', 'concat', '-safe', '0', '-i', str(concat_file),
+                           '-avoid_negative_ts', 'make_zero', '-c:v', 'libx264',
+                           '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
+                           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
+                           str(output_file)]
+            else:
+                command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
+                           '-i', str(concat_file), '-c', 'copy', str(output_file)]
             result = subprocess.run(command, capture_output=True, text=True,
                                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-            if result.returncode != 0:
-                self.log("Streams differ; retrying with re-encoding…")
-                if output_format == 'MP4':
-                    command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
-                               '-i', str(concat_file), '-c:v', 'libx264',
-                               '-c:a', 'aac', str(output_file)]
-                else:
+            if result.returncode != 0 and output_format != 'MP4':
+                self.log("Audio streams differ; retrying with MP3 re-encoding…")
+                if output_format == 'MP3':
                     command = [ffmpeg_exe, '-y', '-f', 'concat', '-safe', '0',
                                '-i', str(concat_file), '-c:a', 'libmp3lame',
                                '-b:a', '192k', str(output_file)]

@@ -25,8 +25,10 @@ def setup_ffmpeg():
     """Auto-detect and add FFmpeg to PATH if found in script directory."""
     script_dir = os.path.dirname(os.path.abspath(__file__))
     
-    # Look for ffmpeg folder (e.g., ffmpeg-8.0.1-essentials_build)
+    # Look beside the script and in the repository's vendor directory.
     ffmpeg_folders = glob.glob(os.path.join(script_dir, 'ffmpeg-*', 'bin'))
+    ffmpeg_folders += glob.glob(
+        os.path.join(script_dir, '..', 'vendor', 'ffmpeg-*', 'bin'))
     
     if ffmpeg_folders:
         ffmpeg_bin = ffmpeg_folders[0]
@@ -46,7 +48,7 @@ def setup_ffmpeg():
 # Setup FFmpeg before importing yt-dlp
 if not setup_ffmpeg():
     print("Warning: FFmpeg not found. Audio extraction may not work.")
-    print("Download FFmpeg and place it in the same folder as this script.")
+    print("Download FFmpeg and place it in the vendor folder or on PATH.")
 
 try:
     import yt_dlp

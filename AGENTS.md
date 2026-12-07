@@ -4,10 +4,12 @@
 
 This repository is v4.0 of a Windows desktop media utility. It contains:
 
-- `youtube_downloader_gui.py`: Tkinter GUI for downloading, converting, and merging media.
-- `youtube_downloader.py`: command-line downloader.
-- `ffmpeg-*/`: local FFmpeg distribution used by the application when present.
-- `downloader_icon.ico`: application icon used by the Windows build.
+- `src/youtube_downloader_gui.py`: Tkinter GUI for downloading, converting, and merging media.
+- `src/youtube_downloader.py`: command-line downloader.
+- `vendor/ffmpeg-*/`: local FFmpeg distribution used by the application when present.
+- `assets/downloader_icon.ico`: application icon used by the Windows build.
+- `scripts/`: Windows build entry points.
+- `build/` and `dist/`: ignored PyInstaller intermediates and distributions.
 
 The GUI supports single videos, playlists with unavailable items skipped, quality selection,
 browser-cookie selection, pause/stop controls, conversion, and standalone media merging.
@@ -26,7 +28,7 @@ browser-cookie selection, pause/stop controls, conversion, and standalone media 
 
 1. Inspect the current source and existing Git status before editing.
 2. Make one focused change at a time with `apply_patch`.
-3. Run `python -m py_compile youtube_downloader_gui.py youtube_downloader.py`.
+3. Run `python -m py_compile src/youtube_downloader_gui.py src/youtube_downloader.py`.
 4. Run `git diff --check` and inspect the resulting diff.
 5. Build or smoke-test the affected workflow when practical.
 6. Commit the verified change with a short, specific message.
@@ -47,12 +49,12 @@ the displayed order, and defaults the output name to `<folder_name>_merged` when
 For a Windows build, include the local FFmpeg executable and collect the runtime dependencies:
 
 ```powershell
-python -m PyInstaller --noconfirm --clean --distpath dist_v4_final --workpath build_v4_final `
-  --onedir --windowed --name VideoDownloader --icon downloader_icon.ico `
-  --add-binary "ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe;." `
+python -m PyInstaller --noconfirm --clean --distpath dist --workpath build/downloader `
+  --onedir --windowed --name VideoDownloader --icon assets/downloader_icon.ico `
+  --add-binary "vendor\ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe;." `
   --collect-all yt_dlp --collect-all certifi --collect-all requests `
   --collect-all urllib3 --collect-all charset_normalizer --collect-all idna `
-  youtube_downloader_gui.py
+  src/youtube_downloader_gui.py
 ```
 
 The final build should be tested from its distribution folder, including startup, URL paste,

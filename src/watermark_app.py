@@ -47,6 +47,10 @@ def find_ffmpeg():
             "bin",
             "ffmpeg.exe",
         ),
+        os.path.join(
+            app_base_dir(), "..", "vendor",
+            "ffmpeg-8.0.1-essentials_build", "bin", "ffmpeg.exe",
+        ),
         os.path.join(ffmpeg_cache_dir(), "ffmpeg.exe"),
         shutil.which("ffmpeg"),
     ]

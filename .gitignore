@@ -14,6 +14,7 @@ dist_*/
 
 # Local media/tool bundles and generated downloads
 ffmpeg-*/
+vendor/ffmpeg-*/
 downloads/
 *.mp3
 *.mp4

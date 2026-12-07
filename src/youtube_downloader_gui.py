@@ -34,13 +34,15 @@ def resource_dir():
 
 
 def find_ffmpeg():
-    """Locate ffmpeg.exe: bundled in the .exe -> next to app -> ffmpeg-* folder -> PATH."""
+    """Locate bundled FFmpeg, the repository vendor copy, or PATH."""
     base = app_base_dir()
     candidates = [
         os.path.join(resource_dir(), 'ffmpeg.exe'),
         os.path.join(base, 'ffmpeg.exe'),
     ]
     candidates += glob.glob(os.path.join(base, 'ffmpeg-*', 'bin', 'ffmpeg.exe'))
+    candidates += glob.glob(os.path.join(
+        base, '..', 'vendor', 'ffmpeg-*', 'bin', 'ffmpeg.exe'))
     candidates.append(shutil.which('ffmpeg'))
     for path in candidates:
         if path and os.path.isfile(path):

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo Installing/upgrading PyInstaller and yt-dlp...
 python -m pip install --upgrade pyinstaller yt-dlp
@@ -12,18 +12,9 @@ echo and relaunch on every start, which on some Windows systems causes the
 echo new window to be drawn but never receive real keyboard focus (looks
 echo "hung" - no typing, no paste, even after clicking the field).
 python -m PyInstaller --noconfirm --clean ^
-  --onedir ^
-  --windowed ^
-  --name "VideoDownloader" ^
-  --icon "downloader_icon.ico" ^
-  --add-binary "ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe;." ^
-  --collect-all yt_dlp ^
-  --collect-all certifi ^
-  --collect-all requests ^
-  --collect-all urllib3 ^
-  --collect-all charset_normalizer ^
-  --collect-all idna ^
-  youtube_downloader_gui.py
+  --distpath "dist" ^
+  --workpath "build\downloader" ^
+  "specs\VideoDownloader.spec"
 
 echo.
 if exist "dist\VideoDownloader\VideoDownloader.exe" (

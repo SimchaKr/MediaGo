@@ -1,10 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
+
+ROOT = Path.cwd()
 
 
 a = Analysis(
-    ['watermark_app.py'],
+    [str(ROOT / 'src/watermark_app.py')],
     pathex=[],
-    binaries=[('ffmpeg-8.0.1-essentials_build\\bin\\ffmpeg.exe', '.')],
+    binaries=[(str(ROOT / 'vendor/ffmpeg-8.0.1-essentials_build/bin/ffmpeg.exe'), '.')],
     datas=[],
     hiddenimports=[],
     hookspath=[],

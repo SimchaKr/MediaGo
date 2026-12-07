@@ -1,8 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
+from pathlib import Path
+
+ROOT = Path.cwd()
 
 datas = []
-binaries = [('ffmpeg-8.0.1-essentials_build/bin/ffmpeg.exe', '.')]
+binaries = [(str(ROOT / 'vendor/ffmpeg-8.0.1-essentials_build/bin/ffmpeg.exe'), '.')]
 hiddenimports = []
 tmp_ret = collect_all('yt_dlp')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
@@ -19,7 +22,7 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['youtube_downloader_gui.py'],
+    [str(ROOT / 'src/youtube_downloader_gui.py')],
     pathex=[],
     binaries=binaries,
     datas=datas,
@@ -49,7 +52,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['downloader_icon.ico'],
+    icon=[str(ROOT / 'assets/downloader_icon.ico')],
 )
 coll = COLLECT(
     exe,

@@ -9,11 +9,11 @@ For the project-maintenance workflow used by AI coding agents and contributors, 
 
 - Python 3.x
 - yt-dlp (`pip install yt-dlp`)
-- FFmpeg (already included in `ffmpeg-8.0.1-essentials_build` folder)
+- FFmpeg (included under `vendor/ffmpeg-8.0.1-essentials_build`)
 
 ## Setup
 
-No manual setup needed! The script **auto-detects FFmpeg** from the `ffmpeg-*` folder.
+No manual setup needed! The scripts auto-detect FFmpeg from the `vendor/ffmpeg-*` folder.
 
 Just run:
 ```powershell
@@ -24,27 +24,27 @@ pip install yt-dlp
 
 **Download video (best quality):**
 ```powershell
-python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID"
+python src/youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 **Download audio only (MP3):**
 ```powershell
-python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --audio
+python src/youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --audio
 ```
 
 **Download audio with higher quality (320kbps):**
 ```powershell
-python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --audio -q 320
+python src/youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --audio -q 320
 ```
 
 **Save to specific folder:**
 ```powershell
-python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" -o downloads
+python src/youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" -o downloads
 ```
 
 **Download from Kan.org.il (will ask about keeping video):**
 ```powershell
-python youtube_downloader.py "https://www.kan.org.il/content/archive1/..." --audio
+python src/youtube_downloader.py "https://www.kan.org.il/content/archive1/..." --audio
 ```
 
 ## Options

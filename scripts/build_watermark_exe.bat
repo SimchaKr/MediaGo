@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo Installing PyInstaller...
 python -m pip install --upgrade pyinstaller
@@ -8,11 +8,9 @@ python -m pip install --upgrade pyinstaller
 echo.
 echo Building WatermarkApp.exe (one file, with FFmpeg bundled)...
 python -m PyInstaller --noconfirm --clean ^
-  --onefile ^
-  --windowed ^
-  --name "WatermarkApp" ^
-  --add-binary "ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe;." ^
-  watermark_app.py
+  --distpath "dist" ^
+  --workpath "build\watermark" ^
+  "specs\WatermarkApp.spec"
 
 echo.
 if exist "dist\WatermarkApp.exe" (

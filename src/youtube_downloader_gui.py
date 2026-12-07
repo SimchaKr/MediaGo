@@ -1037,9 +1037,43 @@ def _win_allow_foreground():
             pass
 
 
+def _set_windows_app_id():
+    """Give Windows a stable identity so the taskbar uses MediaGo branding."""
+    if sys.platform == 'win32':
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                'Simcha.MediaGo')
+        except Exception:
+            pass
+
+
+def _find_app_icon():
+    """Find the bundled icon in a frozen build or the source tree."""
+    base = app_base_dir()
+    candidates = [
+        os.path.join(resource_dir(), 'mediago.ico'),
+        os.path.join(base, 'mediago.ico'),
+        os.path.join(base, '_internal', 'mediago.ico'),
+        os.path.join(base, '..', 'assets', 'mediago.ico'),
+    ]
+    for path in candidates:
+        if os.path.isfile(path):
+            return path
+    return None
+
+
 def main():
     _win_allow_foreground()
+    _set_windows_app_id()
     root = tk.Tk()
+    icon = _find_app_icon()
+    if icon:
+        try:
+            root.iconbitmap(default=icon)
+            root.iconbitmap(icon)
+        except tk.TclError:
+            pass
     App(root)
     root.mainloop()
 

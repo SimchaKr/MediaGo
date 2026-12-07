@@ -603,14 +603,14 @@ class App:
         except Exception as e:
             self.log(f"Could not open folder: {e}")
 
-    def _set_busy(self, busy):
+    def _set_busy(self, busy, download=False):
         self.busy = busy
         state = 'disabled' if busy else 'normal'
         self.download_btn.config(state=state)
         self.convert_btn.config(state=state)
         self.merge_btn.config(state=state)
-        self.pause_btn.config(state='normal' if busy else 'disabled')
-        self.stop_btn.config(state='normal' if busy else 'disabled')
+        self.pause_btn.config(state='normal' if busy and download else 'disabled')
+        self.stop_btn.config(state='normal' if busy and download else 'disabled')
         if not busy:
             self.pause_btn.config(text="⏸ Pause")
 
@@ -649,7 +649,7 @@ class App:
             messagebox.showwarning("No URL", "Please paste a video URL.")
             return
 
-        self._set_busy(True)
+        self._set_busy(True, download=True)
         self.pause_requested.clear()
         self.stop_requested.clear()
         self.download_btn.config(text="Downloading…")

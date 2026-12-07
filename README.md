@@ -2,6 +2,9 @@
 
 A simple Python script to download videos or audio from YouTube, Kan.org.il, and 1000+ other sites.
 
+For the project-maintenance workflow used by AI coding agents and contributors, see
+[AGENTS.md](AGENTS.md).
+
 ## Requirements
 
 - Python 3.x

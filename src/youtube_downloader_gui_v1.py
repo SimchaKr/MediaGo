@@ -81,7 +81,7 @@ OUTPUT_FORMATS = ['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'wma']
 class App:
     def __init__(self, root):
         self.root = root
-        self.root.title("Video Downloader & Converter")
+        self.root.title("MediaGo — Download, Convert & Merge")
         self.root.geometry("720x600")
         self.root.minsize(640, 540)
 

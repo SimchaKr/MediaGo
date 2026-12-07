@@ -7,7 +7,7 @@ This repository is v4.0 of a Windows desktop media utility. It contains:
 - `src/youtube_downloader_gui.py`: Tkinter GUI for downloading, converting, and merging media.
 - `src/youtube_downloader.py`: command-line downloader.
 - `vendor/ffmpeg-*/`: local FFmpeg distribution used by the application when present.
-- `assets/downloader_icon.ico`: application icon used by the Windows build.
+- `assets/mediago.ico`: Windows application icon; `assets/mediago_logo.png` is the documentation/logo source.
 - `scripts/`: Windows build entry points.
 - `build/` and `dist/`: ignored PyInstaller intermediates and distributions.
 
@@ -50,7 +50,7 @@ For a Windows build, include the local FFmpeg executable and collect the runtime
 
 ```powershell
 python -m PyInstaller --noconfirm --clean --distpath dist --workpath build/downloader `
-  --onedir --windowed --name VideoDownloader --icon assets/downloader_icon.ico `
+  --onedir --windowed --name MediaGo --icon assets/mediago.ico `
   --add-binary "vendor\ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe;." `
   --collect-all yt_dlp --collect-all certifi --collect-all requests `
   --collect-all urllib3 --collect-all charset_normalizer --collect-all idna `

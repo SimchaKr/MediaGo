@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Video Downloader Script
+MediaGo command-line downloader
 Downloads videos or audio from YouTube, Kan.org.il, and many other sites using yt-dlp.
 
 Usage:

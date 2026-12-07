@@ -1,4 +1,6 @@
-# Video Downloader
+# MediaGo
+
+Download • Convert • Merge
 
 A simple Python script to download videos or audio from YouTube, Kan.org.il, and 1000+ other sites.
 

@@ -106,7 +106,7 @@ class DownloadStopped(Exception):
 class App:
     def __init__(self, root):
         self.root = root
-        self.root.title("Video Downloader & Converter")
+        self.root.title("MediaGo — Download, Convert & Merge")
         self.root.geometry("820x700")
         self.root.minsize(760, 620)
 
@@ -137,18 +137,25 @@ class App:
             style.theme_use('vista')
         except tk.TclError:
             pass
-        style.configure('AppTitle.TLabel', font=('Segoe UI', 16, 'bold'))
-        style.configure('AppSubtitle.TLabel', foreground='#666666')
+        style.configure('AppTitle.TLabel', font=('Segoe UI', 16, 'bold'),
+                        foreground='#08245d')
+        style.configure('AppSubtitle.TLabel', foreground='#08a6b5',
+                        font=('Segoe UI', 10, 'bold'))
         style.configure('Section.TLabelframe', padding=8)
-        style.configure('Section.TLabelframe.Label', font=('Segoe UI', 10, 'bold'))
-        style.configure('TNotebook.Tab', padding=(14, 7), font=('Segoe UI', 10, 'bold'))
+        style.configure('Section.TLabelframe.Label', font=('Segoe UI', 10, 'bold'),
+                        foreground='#08245d')
+        style.configure('TNotebook.Tab', padding=(14, 7), font=('Segoe UI', 10, 'bold'),
+                        foreground='#08245d')
+        style.configure('MediaGo.Horizontal.TProgressbar', troughcolor='#dbeafe',
+                        background='#08c4c8', bordercolor='#b8d8e8',
+                        lightcolor='#08c4c8', darkcolor='#08c4c8')
 
         container = ttk.Frame(self.root, padding=10)
         container.pack(fill='both', expand=True)
 
-        ttk.Label(container, text="Video Downloader & Converter",
+        ttk.Label(container, text="MediaGo",
                   style='AppTitle.TLabel').pack(anchor='w')
-        ttk.Label(container, text="Download, convert, and combine your media in one place.",
+        ttk.Label(container, text="Download • Convert • Merge",
                   style='AppSubtitle.TLabel').pack(anchor='w', pady=(0, 8))
 
         self.notebook = ttk.Notebook(container)
@@ -172,7 +179,9 @@ class App:
                         variable=self.open_when_done_var).pack(anchor='w', pady=(8, 0))
 
         # Shared progress + log
-        self.progress = ttk.Progressbar(container, mode='determinate', maximum=100)
+        self.progress = ttk.Progressbar(
+            container, mode='determinate', maximum=100,
+            style='MediaGo.Horizontal.TProgressbar')
         self.progress.pack(fill='x', pady=(8, 4))
 
         ttk.Label(container, text="Log:").pack(anchor='w')

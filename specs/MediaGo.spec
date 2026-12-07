@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path.cwd()
 
-datas = []
+datas = [(str(ROOT / 'assets/mediago.ico'), '.')]
 binaries = [(str(ROOT / 'vendor/ffmpeg-8.0.1-essentials_build/bin/ffmpeg.exe'), '.')]
 hiddenimports = []
 tmp_ret = collect_all('yt_dlp')
@@ -41,7 +41,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='VideoDownloader',
+    name='MediaGo',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -52,7 +52,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=[str(ROOT / 'assets/downloader_icon.ico')],
+    icon=[str(ROOT / 'assets/mediago.ico')],
 )
 coll = COLLECT(
     exe,
@@ -61,5 +61,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='VideoDownloader',
+    name='MediaGo',
 )

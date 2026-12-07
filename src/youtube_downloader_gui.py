@@ -1074,17 +1074,7 @@ def main():
             root.iconbitmap(icon)
         except tk.TclError:
             pass
-    app = App(root)
-    if len(sys.argv) == 3 and sys.argv[1] == '--chrome-download':
-        from chrome_host import youtube_url
-
-        url = youtube_url(sys.argv[2])
-        if url:
-            app.url_var.set(url)
-            if url.startswith('https://www.youtube.com/playlist?'):
-                app.playlist_var.set(True)
-                app._toggle_playlist_options()
-            root.after_idle(app._start_download)
+    App(root)
     root.mainloop()
 
 

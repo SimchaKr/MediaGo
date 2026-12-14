@@ -1,0 +1,23 @@
+MediaGo Chrome clean-PC test
+
+Start with a Windows x64 PC with Google Chrome and no MediaGo installation.
+Do not install Python, Node.js or FFmpeg for this test.
+
+[ ] Setup opens and installs using a standard Windows account.
+[ ] Setup shows Install, Copy extension folder, and Open Chrome Extensions
+    one step at a time. Pasting the copied path selects the extension folder.
+[ ] Chrome loads the extension and shows the MediaGo toolbar icon.
+[ ] Download a permitted YouTube video (example: Blender's Big Buck Bunny).
+    https://www.youtube.com/watch?v=YE7VzlLtp-4
+    Confirm the video appears in Downloads and opens.
+[ ] Choose MP3 audio, change the save folder, and try a second download.
+    Confirm the new file appears in the folder selected.
+[ ] Click the arrow beside Download. File Explorer opens the last saved folder.
+[ ] Start a download of a different video. Pause, resume, then cancel during transfer.
+    Confirm finished files are kept and no partial files remain.
+[ ] Open a YouTube Music track or album and check that MediaGo recognizes it.
+[ ] If you have a small playlist you can download, try playlist mode and merge.
+    Check that originals are kept unless you choose to delete them.
+
+When reporting an issue, include Windows and Chrome versions, the step that
+failed, and the full error text or a screenshot. Report any setup warning.

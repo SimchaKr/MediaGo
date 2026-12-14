@@ -1,0 +1,23 @@
+Bundled software
+
+The connector includes independent third-party programs and libraries.
+
+FFmpeg 8.0.1 essentials build for Windows, distributed by Gyan Doshi under
+GPL version 3 or later. The upstream build release identifies the FFmpeg
+source revision 894da5ca7d. Build and source information:
+https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1
+https://github.com/FFmpeg/FFmpeg/tree/894da5ca7d
+https://ffmpeg.org/legal.html
+
+Node.js official Windows x64 binary. Source releases and licenses:
+https://nodejs.org/dist/v24.22.3/
+https://github.com/nodejs/node/tree/v24.22.3
+
+Python, Tcl/Tk, PyInstaller, yt-dlp, yt-dlp-ejs and Python dependencies:
+https://www.python.org/download/releases/
+https://www.tcl-lang.org/
+https://pyinstaller.org/
+https://github.com/yt-dlp/yt-dlp
+https://github.com/yt-dlp/ejs
+
+See the Third-party folder for license texts and included notices.

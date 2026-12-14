@@ -15,6 +15,7 @@ python -m PyInstaller --noconfirm --clean ^
   --distpath "dist" ^
   --workpath "build\downloader" ^
   "specs\MediaGo.spec"
+if errorlevel 1 exit /b 1
 
 echo.
 if exist "dist\MediaGo\MediaGo.exe" (

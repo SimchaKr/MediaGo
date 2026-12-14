@@ -1,0 +1,14 @@
+MediaGo for Chrome on Windows
+
+1. Extract this ZIP and double-click Install MediaGo.
+2. In Chrome Extensions, turn on Developer mode and click Load unpacked.
+3. Select the installed chrome-extension folder printed by the setup window.
+4. Open a track, video, or playlist on YouTube or YouTube Music. In Chrome's
+   Extensions menu, choose MediaGo for YouTube, then click Download.
+
+Downloads save to your Windows Downloads folder. Choose Change in MediaGo
+to use another location. If an earlier unpacked MediaGo is installed, remove
+that copy before loading this package so only one MediaGo appears in Chrome.
+
+This preview includes its own Windows connector, Python runtime, yt-dlp,
+FFmpeg and Node.js. Chrome and Windows are required. MediaGo Desktop is separate.

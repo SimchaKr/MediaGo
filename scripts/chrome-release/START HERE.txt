@@ -1,0 +1,20 @@
+MediaGo for Chrome 1.0.0
+Windows x64 preview
+
+1. Extract the ZIP. Double-click MediaGo-Chrome-1.0.0-Setup.exe and click Install.
+2. On Setup’s next screen, click Copy extension folder.
+3. On Setup’s last screen, click Open Chrome Extensions.
+4. In Chrome, turn on Developer mode and select Load unpacked. Paste the
+   copied path into the folder picker’s address bar, press Enter, and click
+   Select Folder.
+5. Open a YouTube video you are allowed to download. Open MediaGo for YouTube
+   from Chrome's Extensions menu, then click Download.
+
+This is an unpublished and unsigned preview. It requires Google Chrome on a
+64-bit Windows PC and internet access for YouTube. Python, Node.js, FFmpeg,
+yt-dlp, and the MediaGo desktop app do not need to be installed separately.
+The preview does not require administrator rights.
+
+Downloads go to Windows Downloads by default. Click Change in MediaGo to
+pick a different folder. After a download, the arrow opens its folder.
+See TEST CHECKLIST.txt when trying it on another PC.

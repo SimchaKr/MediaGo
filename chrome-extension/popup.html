@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediaGo for YouTube</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="ui.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>MediaGo</h1>
+    <p>Download settings</p>
+  </header>
+  <form>
+    <label for="format">Format</label>
+    <select id="format">
+      <option value="video">Video</option>
+      <option value="mp3">MP3 audio</option>
+    </select>
+    <div id="video-settings">
+      <label for="height">Maximum resolution</label>
+      <select id="height">
+        <option value="best">Best available</option>
+        <option value="2160">2160p</option>
+        <option value="1440">1440p</option>
+        <option value="1080">1080p</option>
+        <option value="720">720p</option>
+        <option value="480">480p</option>
+        <option value="360">360p</option>
+      </select>
+    </div>
+    <div id="audio-settings" hidden>
+      <label for="bitrate">Audio quality</label>
+      <select id="bitrate">
+        <option value="128">128 kbps</option>
+        <option value="192">192 kbps</option>
+        <option value="256">256 kbps</option>
+        <option value="320">320 kbps</option>
+      </select>
+    </div>
+    <label id="playlist-choice" class="checkbox" hidden><input id="download-playlist" type="checkbox"> Download playlist</label>
+    <fieldset id="playlist-options" hidden>
+      <label class="checkbox"><input id="playlist-folder" type="checkbox" checked> Use a separate folder for each playlist</label>
+      <label class="checkbox"><input id="merge-playlist" type="checkbox"> Merge into one file</label>
+      <label id="delete-option" class="checkbox" hidden><input id="delete-parts" type="checkbox"> Delete individual files after merging</label>
+    </fieldset>
+  </form>
+  <section id="save-location" aria-labelledby="save-label">
+    <p id="save-label">Save to</p>
+    <p id="folder-name">Downloads</p>
+    <div class="folder-actions">
+      <button id="change-folder" class="secondary" type="button">Change…</button>
+      <button id="reset-folder" class="secondary" type="button" hidden>Use Downloads</button>
+    </div>
+    <p id="folder-status" role="status" hidden></p>
+  </section>
+  <footer>
+    <div class="download-actions">
+      <button id="download" type="button" disabled>Download</button>
+      <button id="open-last-folder" class="secondary icon-button" type="button"
+              aria-label="Open last download folder" title="Open last download folder" hidden>
+        <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/>
+          <path d="M9 2h5v5M14 2 7 9"/>
+        </svg>
+      </button>
+    </div>
+    <div id="feedback" role="status"></div>
+  </footer>
+  <section id="job-panel" aria-label="Download status" hidden>
+    <div class="job-row">
+      <p id="job" role="status"></p>
+      <div id="job-controls" aria-label="Download controls" hidden>
+        <button id="pause-download" class="secondary icon-button" type="button" aria-label="Pause download" title="Pause download">
+          <svg id="pause-icon" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M5 3v10m6-10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg id="resume-icon" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" hidden>
+            <path d="M5 2.5 13 8l-8 5.5z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="cancel-download" class="secondary icon-button" type="button" aria-label="Cancel download" title="Cancel download">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <progress id="job-progress" max="100" aria-label="MediaGo download progress" hidden></progress>
+  </section>
+</body>
+</html>
